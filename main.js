@@ -18,28 +18,73 @@ let board = [
 let turn = 0; //0 user, 1 = pc
 
 function renderBoard() {
-  const html = board.map((row) => {
-    const cells = row.map((cell) => {
-      return `<button class="cell">${cell}</button>`;
+  const html = board.map((row, rowIndex) => {
+    const cells = row.map((cell, columnIndex) => {
+      return `
+        <button
+          class="cell"
+          data-row="${rowIndex}"
+          data-column="${columnIndex}">
+          ${cell}
+        </button>
+      `;
     });
+
     return `<div class="row">${cells.join("")}</div>`;
   });
 
   document.querySelector("#board").innerHTML = html.join("");
+
+  addCellEvents();
 }
 
-startGame();
+function addCellEvents() {
+
+  document.querySelectorAll(".cell").forEach((cell) => {
+
+    cell.addEventListener("click", playerMove);
+
+  });
+
+}
+
+function playerMove(event) {
+
+  if (turn !== 0) return;
+
+  const row = Number(event.target.dataset.row);
+  const column = Number(event.target.dataset.column);
+
+  if (board[row][column] !== "") return;
+
+  board[row][column] = "O";
+
+  renderBoard();
+
+  turn = 1;
+
+  renderPlayer();
+
+  const winner = checkIfWinner();
+
+  if (winner === "none") {
+
+    PCPlaysV2();
+
+  }
+
+}
 
 function startGame() {
   renderBoard();
   turn = Math.random() <= 0.5 ? 0 : 1;
   renderPlayer();
 
-  if (turn === 0) {
-    playerPlays();
-  } else {
+if (turn === 1) {
+
     PCPlaysV2();
-  }
+
+}
 }
 
 function renderPlayer() {
@@ -80,13 +125,14 @@ function PCPlaysV2() {
     turn = 0;
     renderBoard();
     renderPlayer();
+
     const won = checkIfWinner();
+
     if (won === "none") {
       pcSolutions = [];
-      playerPlays();
     }
-  } else {
-    console.log("Empate...");
+    } else {
+      console.log("Empate...");
   }
 }
 
@@ -127,26 +173,6 @@ function createChild(node, i, j, nturn, level) {
   return newNode;
 }
 
-function playerPlays() {
-  console.log("player plays");
-
-  document.querySelectorAll(".cell").forEach((buttonCell, i) => {
-    const row = i % 3;
-    const column = parseInt(i / 3);
-    if (board[column][row] === "") {
-      buttonCell.addEventListener("click", (e) => {
-        board[column][row] = "O";
-        buttonCell.textContent = board[column][row];
-        turn = 1;
-        const won = checkIfWinner();
-        debugger;
-        if (won === "none") {
-          PCPlaysV2();
-        }
-      });
-    }
-  });
-}
 
 function checkIfWinner() {
   const PCWon = [
