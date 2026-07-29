@@ -16,6 +16,7 @@ let board = [
 ];
 
 let turn = 0; //0 user, 1 = pc
+let gameOver = false;
 
 function renderBoard() {
   const html = board.map((row, rowIndex) => {
@@ -37,6 +38,20 @@ function renderBoard() {
 
   addCellEvents();
 }
+startGame();
+
+function startGame() {
+  gameOver = false;
+  renderBoard();
+  turn = Math.random() <= 0.5 ? 0 : 1;
+  renderPlayer();
+
+if (turn === 1) {
+
+    PCPlaysV2();
+
+}
+}
 
 function addCellEvents() {
 
@@ -50,42 +65,31 @@ function addCellEvents() {
 
 function playerMove(event) {
 
-  if (turn !== 0) return;
+  if (turn !== 0 || gameOver) return;
 
   const row = Number(event.target.dataset.row);
   const column = Number(event.target.dataset.column);
 
   if (board[row][column] !== "") return;
-
   board[row][column] = "O";
-
   renderBoard();
-
   turn = 1;
-
   renderPlayer();
 
   const winner = checkIfWinner();
 
-  if (winner === "none") {
+    if (winner !== "none") {
+        finishGame(winner);
+        return;
+    }
 
+    if (checkDraw()) {
+        finishGame("draw");
+        return;
+    }
     PCPlaysV2();
 
   }
-
-}
-
-function startGame() {
-  renderBoard();
-  turn = Math.random() <= 0.5 ? 0 : 1;
-  renderPlayer();
-
-if (turn === 1) {
-
-    PCPlaysV2();
-
-}
-}
 
 function renderPlayer() {
   document.querySelector("#player").textContent = `${
@@ -93,47 +97,88 @@ function renderPlayer() {
   }`;
 }
 
-function PCPlays() {
-  console.log("PC Plays... ");
-}
-
 function PCPlaysV2() {
-  debugger;
-  console.log("PC Plays...V2 ");
-  //create three
+  pcSolutions = [];
+
   const copy = JSON.parse(JSON.stringify(board));
   const root = new Node(copy);
+
   processNode(root, true, 0);
 
-  console.log("final", root);
-
   if (pcSolutions.length > 0) {
+
     let min = 100;
+
     for (let i = 0; i < pcSolutions.length; i++) {
       if (pcSolutions[i].level < min) {
         min = pcSolutions[i].level;
       }
     }
+
     pcSolutions = pcSolutions.filter((sol) => sol.level === min);
-    const moveIndex = parseInt(Math.random() * (pcSolutions.length - 0) + 0);
-    console.log({ pcSolutions, moveIndex });
+
+    const moveIndex = Math.floor(Math.random() * pcSolutions.length);
+
     const move = getRoot(pcSolutions[moveIndex]);
-    console.log({ move });
+
     decisionThree = move;
+
     board = JSON.parse(JSON.stringify(move.value));
-    console.log({ board });
+
     turn = 0;
+
     renderBoard();
+
     renderPlayer();
 
     const won = checkIfWinner();
 
-    if (won === "none") {
-      pcSolutions = [];
+    if (won !== "none") {
+      finishGame(won);
+      return;
     }
-    } else {
-      console.log("Empate...");
+
+    if (checkDraw()) {
+      finishGame("draw");
+      return;
+    }
+
+    // Si no ganó nadie y no hay empate,
+    // simplemente continúa el turno del jugador.
+
+  } else {
+
+    finishGame("draw");
+
   }
+}
+
+function checkDraw() {
+
+  for (let fila of board) {
+    for (let celda of fila) {
+      if (celda === "") {
+        return false;
+      }
+
+    }
+
+  }
+  return true;
+
+}
+
+function checkDrawBoard(arr) {
+
+  for (let fila of arr) {
+    for (let celda of fila) {
+      if (celda === "") {
+        return false;
+      }
+    }
+  }
+  return true;
+
 }
 
 function processNode(root, nturn, level) {
@@ -153,8 +198,11 @@ function processNode(root, nturn, level) {
 
   //process next level
   for (let i = 0; i < root.children.length; i++) {
+
     const item = root.children[i];
-    processNode(item, !nturn, level + 1);
+    if (!checkIfPCWinner(item.value) && !checkDrawBoard(item.value)) {
+      processNode(item, !nturn, level + 1);
+    }
   }
 }
 
@@ -197,11 +245,9 @@ function checkIfWinner() {
   ];
 
   if (PCWon.includes(true)) {
-    console.log("PC WON");
     return "pcwon";
   }
   if (playerWon.includes(true)) {
-    console.log("Player WON");
     return "playerwon";
   }
   return "none";
@@ -241,4 +287,16 @@ function getRoot(node) {
   }
 
   return n;
+}
+
+function finishGame(result) {
+  gameOver = true;
+
+  if (result === "playerwon") {
+    alert("¡Ganaste la partida!");
+  } else if (result === "pcwon") {
+    alert("La computadora ganó.");
+  } else {
+    alert("¡La partida terminó en empate!");
+  }
 }
