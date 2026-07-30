@@ -23,12 +23,14 @@ function renderBoard() {
     const cells = row.map((cell, columnIndex) => {
       return `
         <button
-          class="cell"
+          class="cell ${cell !== "" ? "played" : ""}"
+            cell === "X" ? "pc" : cell === "O" ? "player" : ""
+          }"
           data-row="${rowIndex}"
           data-column="${columnIndex}">
           ${cell}
         </button>
-      `;
+        `;
     });
 
     return `<div class="row">${cells.join("")}</div>`;
@@ -92,7 +94,7 @@ function playerMove(event) {
     }
     setTimeout(() => {
       PCPlaysV2();
-    }, 700);
+    }, 800);
 
   }
 

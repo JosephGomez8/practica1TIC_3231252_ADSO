@@ -1,20 +1,58 @@
 body {
   font-family: Arial, Helvetica, sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
 }
 
-.board {
-  display: flex;
-  flex-direction: column;
+#board {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
+
 .row {
-  display: flex;
+    display: flex;
+    gap: 5px;
 }
+
 .cell {
-  width: 100px;
-  height: 100px;
-  border: solid 1px black;
-  font-size: 38px;
-  font-weight: bold;
+    width: 100px;
+    height: 100px;
+    border: none;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+
+    font-size: 40px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+.cell:hover {
+    transform: scale(1.05);
+}
+
+.cell.played {
+    animation: pop .25s ease;
+}
+
+@keyframes pop {
+    0%{
+        transform:scale(.2);
+        opacity:0;
+    }
+    60%{
+        transform:scale(1.2);
+    }
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
 }
 
 #app{
@@ -40,4 +78,25 @@ body {
     padding:10px 20px;
     cursor:pointer;
     font-size:18px;
+}
+.player{
+    color:#2196F3;
+}
+
+.pc{
+    color:#E53935;
+}
+
+#restart{
+    background:#4CAF50;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:12px 24px;
+
+    transition:.2s;
+}
+
+#restart:hover{
+    transform:scale(1.05);
 }
