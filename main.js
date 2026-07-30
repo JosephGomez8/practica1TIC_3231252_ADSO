@@ -3,29 +3,36 @@ function Node(value) {
   this.children = [];
   this.level = 0;
   this.parent = null;
-  this.solution = false;
 }
 
 let decisionThree = null;
 let pcSolutions = [];
 
-let board = [
-  ["", "", ""],
-  ["", "", ""],
-  ["", "", ""],
-];
+let board = createBoard();
 
 let turn = 0; //0 user, 1 = pc
 let gameOver = false;
+
+const PLAYER = "O";
+const PC = "X";
+
+function createBoard() {
+  return [
+    ["", "", ""],
+    ["", "", ""],
+    ["", "", ""]
+  ];
+}
 
 function renderBoard() {
   const html = board.map((row, rowIndex) => {
     const cells = row.map((cell, columnIndex) => {
       return `
         <button
-          class="cell ${cell !== "" ? "played" : ""}"
-            cell === "X" ? "pc" : cell === "O" ? "player" : ""
-          }"
+          class="cell
+          ${cell !== "" ? "played" : ""}
+          ${cell === PC ? "pc" : ""}
+          ${cell === PLAYER ? "player" : ""}"
           data-row="${rowIndex}"
           data-column="${columnIndex}">
           ${cell}
@@ -76,10 +83,12 @@ function playerMove(event) {
   const column = Number(event.target.dataset.column);
 
   if (board[row][column] !== "") return;
-  board[row][column] = "O";
-  renderBoard();
+  board[row][column] = PLAYER;
+
   turn = 1;
   renderPlayer();
+
+  renderBoard();
 
   const winner = checkIfWinner();
 
@@ -94,7 +103,7 @@ function playerMove(event) {
     }
     setTimeout(() => {
       PCPlaysV2();
-    }, 800);
+    }, 700);
 
   }
 
@@ -118,7 +127,7 @@ function PCPlaysV2() {
 
   if (pcSolutions.length > 0) {
 
-    let min = 100;
+    let min = Infinity;
 
     for (let i = 0; i < pcSolutions.length; i++) {
       if (pcSolutions[i].level < min) {
@@ -210,9 +219,10 @@ function processNode(root, nturn, level) {
   //process next level
   for (let i = 0; i < root.children.length; i++) {
 
-    const item = root.children[i];
-    if (!checkIfPCWinner(item.value) && !checkDrawBoard(item.value)) {
-      processNode(item, !nturn, level + 1);
+    const child = root.children[i];
+
+    if (!checkIfPCWinner(child.value) && !checkDrawBoard(child.value)) {
+      processNode(child, !nturn, level + 1);
     }
   }
 }
@@ -221,9 +231,9 @@ function createChild(node, i, j, nturn, level) {
   const copy = JSON.parse(JSON.stringify(node.value));
 
   if (!nturn) {
-    copy[i][j] = "O";
+    copy[i][j] = PLAYER;
   } else {
-    copy[i][j] = "X";
+    copy[i][j] = PC;
   }
   const newNode = new Node(copy);
   newNode.turn = nturn;
@@ -235,24 +245,24 @@ function createChild(node, i, j, nturn, level) {
 
 function checkIfWinner() {
   const PCWon = [
-    board[0][0] === "X" && board[1][1] === "X" && board[2][2] === "X",
-    board[2][0] === "X" && board[1][1] === "X" && board[0][2] === "X",
-    board[0][0] === "X" && board[1][0] === "X" && board[2][0] === "X",
-    board[0][1] === "X" && board[1][1] === "X" && board[2][1] === "X",
-    board[0][2] === "X" && board[1][2] === "X" && board[2][2] === "X",
-    board[0][0] === "X" && board[0][1] === "X" && board[0][2] === "X",
-    board[1][0] === "X" && board[1][1] === "X" && board[1][2] === "X",
-    board[2][0] === "X" && board[2][1] === "X" && board[2][2] === "X",
+    board[0][0] === PC && board[1][1] === PC && board[2][2] === PC,
+    board[2][0] === PC && board[1][1] === PC && board[0][2] === PC,
+    board[0][0] === PC && board[1][0] === PC && board[2][0] === PC,
+    board[0][1] === PC && board[1][1] === PC && board[2][1] === PC,
+    board[0][2] === PC && board[1][2] === PC && board[2][2] === PC,
+    board[0][0] === PC && board[0][1] === PC && board[0][2] === PC,
+    board[1][0] === PC && board[1][1] === PC && board[1][2] === PC,
+    board[2][0] === PC && board[2][1] === PC && board[2][2] === PC,
   ];
   const playerWon = [
-    board[0][0] === "O" && board[1][1] === "O" && board[2][2] === "O",
-    board[2][0] === "O" && board[1][1] === "O" && board[0][2] === "O",
-    board[0][0] === "O" && board[1][0] === "O" && board[2][0] === "O",
-    board[0][1] === "O" && board[1][1] === "O" && board[2][1] === "O",
-    board[0][2] === "O" && board[1][2] === "O" && board[2][2] === "O",
-    board[0][0] === "O" && board[0][1] === "O" && board[0][2] === "O",
-    board[1][0] === "O" && board[1][1] === "O" && board[1][2] === "O",
-    board[2][0] === "O" && board[2][1] === "O" && board[2][2] === "O",
+    board[0][0] === PLAYER && board[1][1] === PLAYER && board[2][2] === PLAYER,
+    board[2][0] === PLAYER && board[1][1] === PLAYER && board[0][2] === PLAYER,
+    board[0][0] === PLAYER && board[1][0] === PLAYER && board[2][0] === PLAYER,
+    board[0][1] === PLAYER && board[1][1] === PLAYER && board[2][1] === PLAYER,
+    board[0][2] === PLAYER && board[1][2] === PLAYER && board[2][2] === PLAYER,
+    board[0][0] === PLAYER && board[0][1] === PLAYER && board[0][2] === PLAYER,
+    board[1][0] === PLAYER && board[1][1] === PLAYER && board[1][2] === PLAYER,
+    board[2][0] === PLAYER && board[2][1] === PLAYER && board[2][2] === PLAYER,
   ];
 
   if (PCWon.includes(true)) {
@@ -265,39 +275,26 @@ function checkIfWinner() {
 }
 function checkIfPCWinner(arr) {
   const PCWon = [
-    arr[0][0] === "X" && arr[1][1] === "X" && arr[2][2] === "X",
-    arr[2][0] === "X" && arr[1][1] === "X" && arr[0][2] === "X",
-    arr[0][0] === "X" && arr[1][0] === "X" && arr[2][0] === "X",
-    arr[0][1] === "X" && arr[1][1] === "X" && arr[2][1] === "X",
-    arr[0][2] === "X" && arr[1][2] === "X" && arr[2][2] === "X",
-    arr[0][0] === "X" && arr[0][1] === "X" && arr[0][2] === "X",
-    arr[1][0] === "X" && arr[1][1] === "X" && arr[1][2] === "X",
-    arr[2][0] === "X" && arr[2][1] === "X" && arr[2][2] === "X",
+    arr[0][0] === PC && arr[1][1] === PC && arr[2][2] === PC,
+    arr[2][0] === PC && arr[1][1] === PC && arr[0][2] === PC,
+    arr[0][0] === PC && arr[1][0] === PC && arr[2][0] === PC,
+    arr[0][1] === PC && arr[1][1] === PC && arr[2][1] === PC,
+    arr[0][2] === PC && arr[1][2] === PC && arr[2][2] === PC,
+    arr[0][0] === PC && arr[0][1] === PC && arr[0][2] === PC,
+    arr[1][0] === PC && arr[1][1] === PC && arr[1][2] === PC,
+    arr[2][0] === PC && arr[2][1] === PC && arr[2][2] === PC,
   ];
   return PCWon.includes(true);
 }
 
-function checkIfPlayerCanWin(arr) {
-  const PCWon = [
-    arr[0][0] === "O" && arr[1][1] === "O",
-    arr[2][0] === "O" && arr[1][1] === "O",
-    arr[0][0] === "O" && arr[1][0] === "O",
-    arr[0][1] === "O" && arr[1][1] === "O",
-    arr[0][2] === "O" && arr[1][2] === "O",
-    arr[0][0] === "O" && arr[0][1] === "O",
-    arr[1][0] === "O" && arr[1][1] === "O",
-    arr[2][0] === "O" && arr[2][1] === "O",
-  ];
-  return PCWon.includes(true);
-}
 
 function getRoot(node) {
-  let n = node;
-  while (n.parent.parent != null) {
-    n = n.parent;
-  }
+  let currentNode = node;
 
-  return n;
+  while (currentNode.parent.parent != null) {
+    currentNode = currentNode.parent;
+  }
+  return currentNode;
 }
 
 function finishGame(result) {
@@ -316,11 +313,8 @@ function finishGame(result) {
 
 function restartGame() {
 
-    board = [
-        ["", "", ""],
-        ["", "", ""],
-        ["", "", ""]
-    ];
+    board = createBoard();
+
     turn = Math.random() <= 0.5 ? 0 : 1;
     gameOver = false;
     decisionThree = null;
