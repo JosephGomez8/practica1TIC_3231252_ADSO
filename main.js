@@ -46,12 +46,15 @@ function startGame() {
   turn = Math.random() <= 0.5 ? 0 : 1;
   renderPlayer();
 
-if (turn === 1) {
+  if (turn === 1) {
 
-    PCPlaysV2();
+      PCPlaysV2();
 
+  }
 }
-}
+document
+    .querySelector("#restart")
+    .addEventListener("click", restartGame);
 
 function addCellEvents() {
 
@@ -87,14 +90,20 @@ function playerMove(event) {
         finishGame("draw");
         return;
     }
-    PCPlaysV2();
+    setTimeout(() => {
+      PCPlaysV2();
+    }, 700);
 
   }
 
 function renderPlayer() {
-  document.querySelector("#player").textContent = `${
-    turn === 0 ? "Player turn" : "PC turn"
-  }`;
+
+    if (gameOver) return;
+    document.querySelector("#player").textContent =
+        turn === 0
+            ? "👉 Turno del jugador"
+            : "🤖 Turno de la computadora";
+
 }
 
 function PCPlaysV2() {
@@ -290,13 +299,36 @@ function getRoot(node) {
 }
 
 function finishGame(result) {
-  gameOver = true;
+    gameOver = true;
 
-  if (result === "playerwon") {
-    alert("¡Ganaste la partida!");
-  } else if (result === "pcwon") {
-    alert("La computadora ganó.");
-  } else {
-    alert("¡La partida terminó en empate!");
-  }
+    const message = document.querySelector("#message");
+    if (result === "playerwon") {
+        message.textContent = "🏆 ¡Ganaste la partida!";
+    } else if (result === "pcwon") {
+        message.textContent = "🤖 La computadora ganó.";
+    } else {
+
+        message.textContent = "🤝 La partida terminó en empate.";
+    }
+}
+
+function restartGame() {
+
+    board = [
+        ["", "", ""],
+        ["", "", ""],
+        ["", "", ""]
+    ];
+    turn = Math.random() <= 0.5 ? 0 : 1;
+    gameOver = false;
+    decisionThree = null;
+    pcSolutions = [];
+    renderBoard();
+    renderPlayer();
+    document.querySelector("#message").textContent = "";
+
+    if (turn === 1) {
+        PCPlaysV2();
+    }
+
 }
