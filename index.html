@@ -1,24 +1,56 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tic tac toe</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
     <div id="app">
-      <h1>Tic Tac Toe</h1>
 
-      <div id="player"></div>
+        <h1>Tic Tac Toe</h1>
 
-      <div id="message"></div>
+          <div id="nameSection">
 
-      <div id="board"></div>
+              <input
+                  type="text"
+                  id="playerName"
+                  placeholder="Ingrese su nombre">
 
-      <button id="restart">Nueva partida</button>
+              <button id="startGame">
+                  Comenzar juego
+              </button>
+
+              </div>
+
+              <div id="score"></div>
+
+              <div id="player"></div>
+
+              <div id="message"></div>
+
+              <div id="board"></div>
+
+              <div id="buttons" style="display: none;">
+
+              <button id="restart">
+                  Nueva partida
+              </button>
+
+              <button id="newGame">
+                  Juego nuevo
+              </button>
+
+          </div>
+
     </div>
+
     <script src="main.js"></script>
-  </body>
+
+</body>
 </html>
